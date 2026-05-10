@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bouton d'Or & Pétale de Soie — UFR ARHAI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/tabler-icons.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #D4AF37;
+      --gold2: #F5D96B;
+      --dark: #0A0A14;
+      --dark2: #12121F;
+      --dark3: #1C1C2E;
+      --card: rgba(18,18,31,0.95);
+      --border: rgba(212,175,55,0.2);
+      --border2: rgba(212,175,55,0.35);
+      --text: #F5ECD7;
+      --text2: #B8A87A;
+      --text3: #6A6050;
+      --danger: #E05252;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --wave: #1EC8B0;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(212,175,55,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 85%, rgba(212,175,55,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 0%, rgba(245,217,107,0.07) 0%, transparent 45%);
+      pointer-events: none;
+    }
+    .stars-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .app { max-width: 580px; margin: 0 auto; position: relative; z-index: 1; }
+
+    /* BANNIÈRE */
+    .ev-banner {
+      text-align: center;
+      padding: 3rem 1.5rem 2.5rem;
+      background: linear-gradient(160deg, #0D0D1A 0%, #1A1430 50%, #0D0D1A 100%);
+      border-radius: var(--radius);
+      margin-bottom: 2rem;
+      position: relative; overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 0 60px rgba(212,175,55,0.08), 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .ev-banner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23D4AF37' fill-opacity='0.035'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    .banner-line { width: 80px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 auto 1rem; }
+    .ev-badge { display: inline-block; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); border: 0.5px solid rgba(212,175,55,0.4); padding: 5px 18px; border-radius: 20px; margin-bottom: 14px; }
+    .ev-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; color: var(--gold2); letter-spacing: 1px; margin-bottom: 4px; text-shadow: 0 0 30px rgba(212,175,55,0.35); line-height: 1.3; }
+    .ev-subtitle { font-family: 'Playfair Display', serif; font-style: italic; font-size: 14px; color: rgba(212,175,55,0.65); margin-bottom: 10px; }
+    .banner-line2 { width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0.75rem auto; }
+    .ev-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; text-align: left; }
+    .ev-info-item { background: rgba(212,175,55,0.05); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .ev-info-label { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; opacity: 0.8; }
+    .ev-info-val { font-size: 12px; color: var(--text); font-weight: 500; }
+
+    /* STEPS */
+    .steps { display: flex; margin: 1.5rem 0; position: relative; }
+    .steps::before { content: ''; position: absolute; top: 14px; left: 16.6%; width: 66.6%; height: 1px; background: var(--border); }
+    .step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; position: relative; z-index: 1; }
+    .sc { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--text3); background: var(--dark2); }
+    .sl { font-size: 11px; color: var(--text3); }
+    .step.active .sc { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 10px rgba(212,175,55,0.3); }
+    .step.active .sl { color: var(--text); font-weight: 500; }
+    .step.done .sc { background: var(--gold); border-color: var(--gold); color: #0A0A14; }
+
+    /* CARD */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem; box-shadow: 0 8px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px); }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.5px; }
+    .field input, .field select { width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.18); border-radius: var(--radius-sm); font-size: 14px; color: var(--text); outline: none; font-family: 'Inter', sans-serif; }
+    .field input::placeholder { color: var(--text3); }
+    .field input:focus, .field select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.1); background: rgba(212,175,55,0.04); }
+    .field select option { background: #1C1C2E; color: var(--text); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* TYPE CARDS */
+    .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+    .type-card { border: 1.5px solid rgba(212,175,55,0.18); border-radius: var(--radius-sm); padding: 20px 12px; cursor: pointer; text-align: center; background: rgba(255,255,255,0.02); transition: all .2s; }
+    .type-card:hover { border-color: var(--gold); background: rgba(212,175,55,0.05); }
+    .type-card.sel { border-color: var(--gold); background: rgba(212,175,55,0.08); box-shadow: 0 0 20px rgba(212,175,55,0.1); }
+    .type-card .tc-icon { font-size: 28px; color: var(--gold); margin-bottom: 8px; }
+    .type-card .tc-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--text); }
+    .type-card .tc-price { font-size: 14px; color: var(--gold); margin-top: 5px; font-weight: 600; }
+    .type-card .tc-badge { font-size: 10px; background: rgba(212,175,55,0.1); color: var(--text2); border-radius: 10px; padding: 2px 10px; margin-top: 6px; display: inline-block; }
+
+    /* PARTNER */
+    .partner-block { background: rgba(212,175,55,0.04); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 1rem; border-left: 2px solid var(--gold); }
+    .pb-label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--gold); font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+    /* SUMMARY */
+    .sum-box { background: rgba(212,175,55,0.04); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.25rem; border: 1px solid var(--border); }
+    .sum-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; color: var(--text2); border-bottom: 1px solid rgba(212,175,55,0.06); }
+    .sum-row:last-of-type { border-bottom: none; }
+    .sum-row span:last-child { color: var(--text); font-weight: 500; }
+    .sum-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; border-top: 1px solid var(--border); margin-top: 10px; padding-top: 12px; color: var(--gold); }
+
+    /* BUTTONS */
+    .btn-p { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: linear-gradient(135deg, #B8960C 0%, #D4AF37 50%, #F5D96B 100%); color: #0A0A14; border: none; padding: 14px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; box-shadow: 0 4px 20px rgba(212,175,55,0.25); transition: all .2s; }
+    .btn-p:hover { box-shadow: 0 6px 30px rgba(212,175,55,0.4); transform: translateY(-1px); }
+    .btn-p:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-o { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; background: transparent; border: 1px solid var(--border2); padding: 12px 24px; border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; color: var(--text2); margin-top: 8px; transition: all .2s; }
+    .btn-o:hover { background: rgba(212,175,55,0.06); color: var(--text); }
+
+    /* WAVE */
+    .wave-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--wave); color: #fff; border: none; border-radius: var(--radius-sm); padding: 14px; width: 100%; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; margin-bottom: 1rem; box-shadow: 0 4px 20px rgba(30,200,176,0.2); transition: all .2s; }
+    .wave-btn:hover { background: #17a896; }
+
+    /* CONDITION PAIEMENT */
+    .pay-instruction { background: rgba(212,175,55,0.06); border: 1px solid rgba(212,175,55,0.2); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 12px; color: var(--text2); line-height: 1.7; margin-bottom: 14px; display: flex; gap: 8px; align-items: flex-start; }
+    .pay-instruction i { color: var(--gold); flex-shrink: 0; margin-top: 1px; }
+    .confirm-check { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 1.25rem; font-size: 13px; color: var(--text2); line-height: 1.6; }
+    .confirm-check input { width: auto; margin-top: 3px; flex-shrink: 0; accent-color: var(--gold); }
+    .confirm-check.locked { opacity: 0.38; pointer-events: none; }
+
+    /* SUCCESS */
+    .success-top { text-align: center; margin-bottom: 1.5rem; }
+    .success-icon { font-size: 54px; color: var(--gold); display: block; text-shadow: 0 0 30px rgba(212,175,55,0.5); }
+    .success-top h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-top: 10px; color: var(--gold2); }
+    .success-top p { font-size: 13px; color: var(--text2); margin-top: 6px; }
+
+    /* TICKET */
+    .ticket { background: linear-gradient(145deg, #0D0D1A 0%, #1A1230 100%); border-radius: 16px; padding: 1.75rem; color: #F5ECD7; position: relative; overflow: hidden; border: 1px solid rgba(212,175,55,0.28); box-shadow: 0 0 0 1px rgba(212,175,55,0.06), 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(212,175,55,0.08); }
+    .ticket::before { content: 'BOUTON D\'OR'; position: absolute; bottom: -8px; right: 8px; font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 600; letter-spacing: 3px; color: rgba(212,175,55,0.04); white-space: nowrap; pointer-events: none; }
+    .ticket-shimmer { position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(212,175,55,0.025), transparent); animation: shimmer 5s infinite; }
+    @keyframes shimmer { 0%{left:-100%} 100%{left:200%} }
+    .t-top-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+    .t-ufr { font-size: 8px; letter-spacing: 2.5px; color: rgba(212,175,55,0.65); text-transform: uppercase; }
+    .t-univ { font-size: 9px; color: rgba(255,255,255,0.32); margin-top: 3px; }
+    .t-type-badge { background: rgba(212,175,55,0.12); color: var(--gold); border: 0.5px solid rgba(212,175,55,0.32); border-radius: 20px; padding: 4px 14px; font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .t-ev { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: var(--gold2); margin-bottom: 4px; }
+    .t-date { font-size: 10px; color: rgba(255,255,255,0.4); line-height: 1.9; margin-bottom: 1.25rem; }
+    .t-div { border: none; border-top: 1px dashed rgba(212,175,55,0.2); margin: 1rem 0; }
+    .t-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .t-label { font-size: 8px; text-transform: uppercase; letter-spacing: 2px; color: rgba(212,175,55,0.55); margin-bottom: 4px; }
+    .t-val { font-size: 13px; font-weight: 500; color: #F5ECD7; word-break: break-all; }
+    .t-bot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .t-id { font-size: 13px; font-family: 'Courier New', monospace; color: var(--gold2); margin-top: 3px; letter-spacing: 1px; }
+    #ticket-qr { background: #fff; border-radius: 6px; padding: 3px; flex-shrink: 0; }
+
+    .act-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
+    .email-note { text-align: center; margin-top: 1rem; font-size: 12px; color: var(--text3); }
+    .admin-bar { text-align: center; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .admin-bar a { font-size: 12px; color: var(--text3); display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .admin-bar a:hover { color: var(--gold); }
+    .err { font-size: 12px; color: var(--danger); margin-top: 4px; display: none; }
+    .sec-title { font-size: 10px; font-weight: 600; color: var(--text2); margin-bottom: 1rem; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 2px; }
+
+    @media (max-width: 480px) {
+      .row2, .act-row { grid-template-columns: 1fr; }
+      .t-grid { grid-template-columns: 1fr; }
+      .ev-info-grid { grid-template-columns: 1fr; }
+      .ev-title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas class="stars-canvas" id="stars"></canvas>
+
+<div class="app">
+
+  <!-- BANNIÈRE -->
+  <div class="ev-banner">
+    <div class="banner-line"></div>
+    <div class="ev-badge">UFR ARHAI · Université Polytechnique de San Pedro</div>
+    <div class="ev-title">Bouton d'Or &amp; Pétale de Soie</div>
+    <div class="ev-subtitle">Bal de fin d'année 2026</div>
+    <div class="banner-line2"></div>
+    <div class="ev-info-grid">
+      <div class="ev-info-item">
+        <div class="ev-info-label">📅 Date &amp; Heure</div>
+        <div class="ev-info-val">7 Juin 2026 · 21h à l'aube</div>
+      </div>
+      <div class="ev-info-item">
+        <div class="ev-info-label">📍 Lieu</div>
+        <div class="ev-info-val">Mystère ✦</div>
+      </div>
+      <div class="ev-info-item">
+        <div class="ev-info-label">🌸 Thème</div>
+        <div class="ev-info-val">Bouton d'Or &amp; Pétale de Soie</div>
+      </div>
+      <div class="ev-info-item">
+        <div class="ev-info-label">👗 Dress Code</div>
+        <div class="ev-info-val">Élégance à l'Africaine</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉTAPES -->
+  <div class="steps">
+    <div class="step active" id="si1"><div class="sc">1</div><div class="sl">Infos</div></div>
+    <div class="step" id="si2"><div class="sc">2</div><div class="sl">Paiement</div></div>
+    <div class="step" id="si3"><div class="sc">3</div><div class="sl">Ticket</div></div>
+  </div>
+
+  <!-- ÉTAPE 1 -->
+  <div id="stp1" class="card">
+    <div class="sec-title"><i class="ti ti-ticket"></i> Choisissez votre formule</div>
+    <div class="type-grid">
+      <div class="type-card sel" id="tc-solo" onclick="selectType('SOLO')">
+        <div class="tc-icon"><i class="ti ti-user"></i></div>
+        <div class="tc-name">Solo</div>
+        <div class="tc-price">10 000 FCFA</div>
+        <div class="tc-badge">1 personne</div>
+      </div>
+      <div class="type-card" id="tc-couple" onclick="selectType('COUPLE')">
+        <div class="tc-icon"><i class="ti ti-heart"></i></div>
+        <div class="tc-name">Duo</div>
+        <div class="tc-price">15 000 FCFA</div>
+        <div class="tc-badge">2 personnes</div>
+      </div>
+    </div>
+
+    <div class="sec-title"><i class="ti ti-user-circle"></i> Vos informations</div>
+    <div class="row2">
+      <div class="field"><label>Nom *</label><input type="text" id="f-nom" placeholder="KONAN"><div class="err" id="e-nom">Champ requis</div></div>
+      <div class="field"><label>Prénom *</label><input type="text" id="f-prenom" placeholder="Aya"><div class="err" id="e-prenom">Champ requis</div></div>
+    </div>
+    <div class="field"><label>Adresse email *</label><input type="email" id="f-email" placeholder="aya.konan@upsp.ci"><div class="err" id="e-email">Adresse email invalide</div></div>
+    <div class="row2">
+      <div class="field"><label>Téléphone *</label><input type="tel" id="f-tel" placeholder="07 XX XX XX XX"><div class="err" id="e-tel">Champ requis</div></div>
+      <div class="field"><label>Filière / Département *</label><input type="text" id="f-filiere" placeholder="Architecture"><div class="err" id="e-fil">Champ requis</div></div>
+    </div>
+
+    <div id="partner-block" style="display:none">
+      <div class="partner-block">
+        <div class="pb-label"><i class="ti ti-heart"></i> Informations du / de la partenaire</div>
+        <div class="row2">
+          <div class="field"><label>Nom *</label><input type="text" id="f-pnom" placeholder="BAMBA"><div class="err" id="e-pnom">Champ requis</div></div>
+          <div class="field"><label>Prénom *</label><input type="text" id="f-pprenom" placeholder="Moussa"><div class="err" id="e-pprenom">Champ requis</div></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-p" onclick="goStep2()"><i class="ti ti-arrow-right"></i> Continuer vers le paiement</button>
+  </div>
+
+  <!-- ÉTAPE 2 -->
+  <div id="stp2" class="card" style="display:none">
+    <div class="sum-box">
+      <div class="sum-row"><span>Formule</span><span id="s-type">—</span></div>
+      <div class="sum-row"><span>Réservé par</span><span id="s-name">—</span></div>
+      <div class="sum-row" id="s-partner-row" style="display:none"><span>Partenaire</span><span id="s-partner">—</span></div>
+      <div class="sum-row"><span>Filière</span><span id="s-fil">—</span></div>
+      <div class="sum-total"><span>Total à payer</span><span id="s-tot">—</span></div>
+    </div>
+
+    <div class="pay-instruction">
+      <i class="ti ti-info-circle"></i>
+      <span><strong>Important :</strong> Cliquez d'abord sur le bouton Wave pour effectuer votre paiement. La case de confirmation ne sera disponible qu'après avoir cliqué sur le lien de paiement.</span>
+    </div>
+
+    <a id="wave-lnk" href="#" target="_blank" class="wave-btn" onclick="onWaveClick()">
+      <i class="ti ti-brand-mastercard"></i>
+      Payer avec Wave — <span id="wave-amt">10 000 FCFA</span>
+    </a>
+
+    <label class="confirm-check locked" id="confirm-label">
+      <input type="checkbox" id="pay-chk" disabled onchange="onCheckChange()">
+      <span>J'ai effectué mon paiement Wave et je confirme ma réservation</span>
+    </label>
+
+    <button class="btn-p" id="btn-confirm" onclick="submitRes()" disabled>
+      <i class="ti ti-lock"></i> Veuillez d'abord payer via Wave
+    </button>
+    <button class="btn-o" onclick="goBack()"><i class="ti ti-arrow-left"></i> Retour</button>
+  </div>
+
+  <!-- ÉTAPE 3 -->
+  <div id="stp3" style="display:none">
+    <div class="success-top">
+      <i class="ti ti-rosette success-icon"></i>
+      <h3>Réservation confirmée !</h3>
+      <p>Votre ticket officiel est prêt. À bientôt pour la soirée ✦</p>
+    </div>
+
+    <div class="ticket" id="ticket-visual">
+      <div class="ticket-shimmer"></div>
+      <div class="t-top-row">
+        <div>
+          <div class="t-ufr">UFR ARHAI</div>
+          <div class="t-univ">Univ. Polytechnique de San Pedro</div>
+        </div>
+        <div class="t-type-badge" id="t-type-badge">SOLO</div>
+      </div>
+      <div class="t-ev">✦ Bouton d'Or &amp; Pétale de Soie ✦</div>
+      <div class="t-date">
+        Dimanche 7 Juin 2026 · 21h à l'aube<br>
+        Lieu : Mystère · Dress Code : Élégance à l'Africaine
+      </div>
+      <hr class="t-div">
+      <div class="t-grid">
+        <div><div class="t-label">Titulaire</div><div class="t-val" id="t-name">—</div></div>
+        <div id="t-partner-field" style="display:none"><div class="t-label">Partenaire</div><div class="t-val" id="t-partner">—</div></div>
+        <div><div class="t-label">Filière</div><div class="t-val" id="t-fil">—</div></div>
+        <div><div class="t-label">Montant payé</div><div class="t-val" id="t-amt">—</div></div>
+      </div>
+      <hr class="t-div">
+      <div class="t-bot">
+        <div>
+          <div class="t-label">N° Ticket</div>
+          <div class="t-id" id="t-num">—</div>
+        </div>
+        <div id="ticket-qr"></div>
+      </div>
+    </div>
+
+    <div class="act-row">
+      <button class="btn-p" onclick="dlPDF()"><i class="ti ti-download"></i> Télécharger PDF</button>
+      <button class="btn-o" style="margin-top:0" onclick="newRes()"><i class="ti ti-plus"></i> Nouveau ticket</button>
+    </div>
+    <div class="email-note"><i class="ti ti-mail"></i> Confirmation envoyée à <strong id="t-email">—</strong></div>
+  </div>
+
+  <div class="admin-bar">
+    <a href="https://docs.google.com/spreadsheets/d/1ld0AmoHzNmNFOEdCzDZJPekwGtxxGcfQXYLJdr1t5Jo/edit?gid=0#gid=0" target="_blank">
+      <i class="ti ti-table"></i> Accès admin — Liste des réservations
+    </a>
+  </div>
+
+</div>
+
+<script>
+/* ÉTOILES */
+(function(){
+  const c = document.getElementById('stars');
+  const x = c.getContext('2d');
+  let W, H, stars = [];
+  function resize(){ W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+  resize();
+  for(let i=0;i<160;i++) stars.push({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.3+0.2, a:Math.random(), g:(Math.random()*0.006+0.002)*(Math.random()<0.5?1:-1) });
+  window.addEventListener('resize', resize);
+  (function draw(){
+    x.clearRect(0,0,W,H);
+    stars.forEach(s=>{ s.a+=s.g; if(s.a>1||s.a<0) s.g=-s.g; s.a=Math.max(0,Math.min(1,s.a)); x.beginPath(); x.arc(s.x,s.y,s.r,0,Math.PI*2); x.fillStyle=`rgba(212,175,55,${s.a*0.65})`; x.fill(); });
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* CONFIG */
+const CFG = {
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbx5iYoODkwAgq9Nl2PMesLP0SjpKF9nKba1vWIu5F1JQ1-qpQETR-wGzOWC0xR4TBXFvA/exec',
+  WAVE_SOLO:   'https://pay.wave.com/m/M_ci_3HdHviSGfv0e/c/ci/?amount=10000',
+  WAVE_COUPLE: 'https://pay.wave.com/m/M_ci_3HdHviSGfv0e/c/ci/?amount=15000',
+  PRICES: { SOLO: 10000, COUPLE: 15000 }
+};
+
+let fd = { type: 'SOLO' };
+let wavePaid = false;
+
+function selectType(t) {
+  fd.type = t;
+  document.getElementById('tc-solo').className   = 'type-card' + (t==='SOLO' ? ' sel' : '');
+  document.getElementById('tc-couple').className = 'type-card' + (t==='COUPLE' ? ' sel' : '');
+  document.getElementById('partner-block').style.display = t==='COUPLE' ? '' : 'none';
+}
+
+function mkId() {
+  const s='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let r='BOS26-';
+  for(let i=0;i<6;i++) r+=s[Math.floor(Math.random()*s.length)];
+  return r;
+}
+
+function showErr(id,show){ const el=document.getElementById('e-'+id); if(el) el.style.display=show?'block':'none'; }
+
+/* CONDITION : Wave doit être cliqué avant de cocher */
+function onWaveClick() {
+  setTimeout(()=>{
+    wavePaid = true;
+    document.getElementById('confirm-label').classList.remove('locked');
+    document.getElementById('pay-chk').disabled = false;
+  }, 1500);
+}
+
+function onCheckChange() {
+  const checked = document.getElementById('pay-chk').checked;
+  const btn = document.getElementById('btn-confirm');
+  if(checked && wavePaid){
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-check"></i> Confirmer et générer mon ticket';
+  } else {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ti ti-lock"></i> Veuillez d\'abord payer via Wave';
+  }
+}
+
+function goStep2() {
+  const nom=document.getElementById('f-nom').value.trim();
+  const prenom=document.getElementById('f-prenom').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  const tel=document.getElementById('f-tel').value.trim();
+  const filiere=document.getElementById('f-filiere').value.trim();
+  let ok=true;
+  if(!nom){showErr('nom',true);ok=false;}else showErr('nom',false);
+  if(!prenom){showErr('prenom',true);ok=false;}else showErr('prenom',false);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr('email',true);ok=false;}else showErr('email',false);
+  if(!tel){showErr('tel',true);ok=false;}else showErr('tel',false);
+  if(!filiere){showErr('fil',true);ok=false;}else showErr('fil',false);
+  let pnom='',pprenom='';
+  if(fd.type==='COUPLE'){
+    pnom=document.getElementById('f-pnom').value.trim();
+    pprenom=document.getElementById('f-pprenom').value.trim();
+    if(!pnom){showErr('pnom',true);ok=false;}else showErr('pnom',false);
+    if(!pprenom){showErr('pprenom',true);ok=false;}else showErr('pprenom',false);
+  }
+  if(!ok) return;
+  const price=CFG.PRICES[fd.type];
+  fd={...fd,nom,prenom,email,tel,filiere,pnom,pprenom,total:price};
+  document.getElementById('s-type').textContent   = fd.type==='COUPLE'?'Duo — 2 personnes':'Solo — 1 personne';
+  document.getElementById('s-name').textContent   = prenom+' '+nom.toUpperCase();
+  document.getElementById('s-fil').textContent    = filiere;
+  document.getElementById('s-tot').textContent    = price.toLocaleString('fr-FR')+' FCFA';
+  document.getElementById('wave-amt').textContent = price.toLocaleString('fr-FR')+' FCFA';
+  document.getElementById('wave-lnk').href        = fd.type==='COUPLE'?CFG.WAVE_COUPLE:CFG.WAVE_SOLO;
+  const pr=document.getElementById('s-partner-row');
+  if(fd.type==='COUPLE'){ pr.style.display=''; document.getElementById('s-partner').textContent=pprenom+' '+pnom.toUpperCase(); }
+  else pr.style.display='none';
+  // Reset condition paiement
+  wavePaid=false;
+  document.getElementById('pay-chk').checked=false;
+  document.getElementById('pay-chk').disabled=true;
+  document.getElementById('confirm-label').classList.add('locked');
+  document.getElementById('btn-confirm').disabled=true;
+  document.getElementById('btn-confirm').innerHTML='<i class="ti ti-lock"></i> Veuillez d\'abord payer via Wave';
+  setStep(2);
+}
+
+function goBack(){ setStep(1); }
+
+async function submitRes(){
+  const btn=document.getElementById('btn-confirm');
+  btn.disabled=true;
+  btn.innerHTML='<i class="ti ti-loader"></i> Génération du ticket...';
+  fd.ticketId=mkId();
+  fd.timestamp=new Date().toLocaleString('fr-FR');
+  try{
+    fetch(CFG.APPS_SCRIPT_URL,{
+      method:'POST',mode:'no-cors',
+      headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({
+        timestamp:fd.timestamp, ticketId:fd.ticketId,
+        nom:fd.nom, prenom:fd.prenom, email:fd.email,
+        tel:fd.tel, filiere:fd.filiere,
+        type:fd.type==='COUPLE'?'DUO':'SOLO',
+        partenaire:fd.type==='COUPLE'?fd.pprenom+' '+fd.pnom:'',
+        total:fd.total
+      })
+    });
+  }catch(e){}
+  showTicket();
+}
+
+function showTicket(){
+  document.getElementById('t-type-badge').textContent = fd.type==='COUPLE'?'DUO':'SOLO';
+  document.getElementById('t-name').textContent  = fd.prenom+' '+fd.nom.toUpperCase();
+  document.getElementById('t-fil').textContent   = fd.filiere;
+  document.getElementById('t-amt').textContent   = fd.total.toLocaleString('fr-FR')+' FCFA';
+  document.getElementById('t-num').textContent   = fd.ticketId;
+  document.getElementById('t-email').textContent = fd.email;
+  const pf=document.getElementById('t-partner-field');
+  if(fd.type==='COUPLE'){ pf.style.display=''; document.getElementById('t-partner').textContent=fd.pprenom+' '+fd.pnom.toUpperCase(); }
+  else pf.style.display='none';
+  document.getElementById('ticket-qr').innerHTML='';
+  try{
+    new QRCode(document.getElementById('ticket-qr'),{
+      text:JSON.stringify({id:fd.ticketId,nom:fd.nom,prenom:fd.prenom,type:fd.type==='COUPLE'?'DUO':'SOLO',partenaire:fd.pnom?fd.pprenom+' '+fd.pnom:'',event:"Bouton d'Or & Pétale de Soie 2026"}),
+      width:80,height:80,colorDark:'#0D0D1A',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M
+    });
+  }catch(e){}
+  setStep(3);
+}
+
+function setStep(n){
+  document.getElementById('stp1').style.display=n===1?'':'none';
+  document.getElementById('stp2').style.display=n===2?'':'none';
+  document.getElementById('stp3').style.display=n===3?'':'none';
+  [1,2,3].forEach(i=>{
+    const el=document.getElementById('si'+i);
+    el.className='step'+(i<n?' done':i===n?' active':'');
+    const sc=el.querySelector('.sc');
+    if(i<n) sc.innerHTML='<i class="ti ti-check" style="font-size:13px"></i>';
+    else sc.textContent=i;
+  });
+}
+
+function dlPDF(){
+  if(!window.jspdf){alert('Réessayez dans un instant.');return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a5',orientation:'landscape'});
+  doc.setFillColor(13,13,26);
+  doc.roundedRect(8,8,204,138,8,8,'F');
+  doc.setFillColor(26,18,48);
+  doc.roundedRect(8,8,204,36,8,0,'F');
+  doc.setDrawColor(212,175,55); doc.setLineWidth(0.3);
+  doc.line(18,14,78,14); doc.line(134,14,194,14);
+  doc.setTextColor(212,175,55); doc.setFontSize(7);
+  doc.text('UFR ARHAI · UNIVERSITÉ POLYTECHNIQUE DE SAN PEDRO · TICKET OFFICIEL',18,20);
+  doc.setTextColor(245,217,107); doc.setFontSize(15); doc.setFont('helvetica','bold');
+  doc.text("BOUTON D'OR & PÉTALE DE SOIE",18,30);
+  doc.setFont('helvetica','italic'); doc.setFontSize(8); doc.setTextColor(180,160,100);
+  doc.text('Bal de fin d\'année 2026',18,37);
+  doc.setFont('helvetica','normal');
+  doc.setLineWidth(0.2); doc.setLineDashPattern([2,2],0);
+  doc.line(8,45,212,45); doc.setLineDashPattern([],0);
+  const typeLabel=fd.type==='COUPLE'?'DUO — 2 personnes':'SOLO — 1 personne';
+  const fields=[
+    ['TYPE',typeLabel],
+    ['TITULAIRE',fd.prenom+' '+fd.nom.toUpperCase()],
+    ...(fd.type==='COUPLE'?[['PARTENAIRE',fd.pprenom+' '+fd.pnom.toUpperCase()]]:[]),
+    ['FILIÈRE',fd.filiere],
+    ['TÉLÉPHONE',fd.tel],
+    ['EMAIL',fd.email],
+    ['MONTANT PAYÉ',fd.total.toLocaleString('fr-FR')+' FCFA'],
+  ];
+  const half=Math.ceil(fields.length/2);
+  let cx=18,cy=53;
+  fields.forEach(([lbl,val],i)=>{
+    if(i===half){cx=118;cy=53;}
+    doc.setFontSize(7);doc.setTextColor(212,175,55);doc.text(lbl,cx,cy);
+    doc.setFontSize(10);doc.setTextColor(245,236,215);doc.setFont('helvetica','bold');
+    doc.text(String(val),cx,cy+6);
+    doc.setFont('helvetica','normal');cy+=17;
+  });
+  doc.setLineDashPattern([2,2],0); doc.line(8,112,212,112); doc.setLineDashPattern([],0);
+  doc.setFontSize(7);doc.setTextColor(180,160,100);
+  doc.text("7 Juin 2026 · 21h à l'aube · Lieu : Mystère · Dress Code : Élégance à l'Africaine",18,120);
+  doc.setFontSize(8);doc.setTextColor(212,175,55);doc.text('N° TICKET',18,129);
+  doc.setFontSize(12);doc.setTextColor(245,217,107);doc.setFont('helvetica','bold');
+  doc.text(fd.ticketId,18,137);
+  const canvas=document.querySelector('#ticket-qr canvas');
+  if(canvas){try{doc.addImage(canvas.toDataURL('image/png'),'PNG',170,107,32,32);}catch(e){}}
+  doc.save('ticket-bos-'+fd.ticketId+'.pdf');
+}
+
+function newRes(){
+  fd={type:'SOLO'}; wavePaid=false;
+  selectType('SOLO');
+  ['f-nom','f-prenom','f-email','f-tel','f-filiere','f-pnom','f-pprenom'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('pay-chk').checked=false;
+  document.getElementById('pay-chk').disabled=true;
+  document.getElementById('confirm-label').classList.add('locked');
+  document.getElementById('ticket-qr').innerHTML='';
+  document.getElementById('btn-confirm').disabled=true;
+  document.getElementById('btn-confirm').innerHTML='<i class="ti ti-lock"></i> Veuillez d\'abord payer via Wave';
+  setStep(1);
+}
+</script>
+</body>
+</html>
